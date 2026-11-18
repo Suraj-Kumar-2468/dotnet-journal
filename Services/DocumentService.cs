@@ -1,0 +1,31 @@
+using DocAssistant.Api.Data;
+using DocAssistant.Api.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
+namespace DocAssistant.Api.Services;
+
+public class DocumentService : IDocumentService
+{
+    private readonly AppDbContext _context;
+    public DocumentService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<List<Document>> GetAllAsync(string? search)
+    {
+        var docs = _context.Documents.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            search = search.Trim();
+            docs = docs.Where(d => EF.Functions.Like(d.Title, $"%{search}%")
+                                || EF.Functions.Like(d.Content, $"%{search}%"));
+        }
+        return await docs.ToListAsync();
+    }
+
+    public async Task<Document> GetByIdAsync(int id)
+    {
+        return await _context.Documents.FindAsync(id);
+    }
+}

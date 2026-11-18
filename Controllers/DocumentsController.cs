@@ -3,6 +3,7 @@ using DocAssistant.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using DocAssistant.Api.Services;
 
 namespace DocAssistant.Api.Controllers;
 
@@ -11,28 +12,27 @@ namespace DocAssistant.Api.Controllers;
 public class DocumentsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IDocumentService _documentService;
 
-    public DocumentsController(AppDbContext context)
+    public DocumentsController(AppDbContext context, IDocumentService documentService)
     {
         _context = context;
+        _documentService = documentService;
     }
 
     [HttpGet()]
     public async Task<ActionResult<List<Document>>> GetAll([FromQuery(Name = "search")] string? search)
     {
-        var docs = _context.Documents.AsQueryable();
-        if (!string.IsNullOrEmpty(search))
-        {
-            docs = docs.Where(d => EF.Functions.Like(d.Title, $"%{search.Trim()}%") || EF.Functions.Like(d.Content.Trim(), $"%{search.Trim()}%"));
-        }
-        return await docs.ToListAsync();
+        
+        return await _documentService.GetAllAsync(search);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Document>> GetById(int id)
     {
-        var doc = await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
+        var doc = await _documentService.GetByIdAsync(id);
         return doc is null ? NotFound() : doc;
+
     }
 
     [HttpPost("bulk")]
