@@ -3,6 +3,7 @@ using DocAssistant.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpClient();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -10,7 +11,9 @@ builder.Services.AddOpenApi(options =>
 {
     options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
 });
+builder.Services.AddScoped<IAiService, OllamaAiService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+// builder.Services.AddScoped<IAiService, FakeAiService>();
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using DocAssistant.Api.Services;
+using System.Text.Json;
 
 namespace DocAssistant.Api.Controllers;
 
@@ -14,10 +15,17 @@ public class DocumentsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IDocumentService _documentService;
 
-    public DocumentsController(AppDbContext context, IDocumentService documentService)
+    private readonly IHttpClientFactory _httpFactory;            
+
+    private readonly IAiService _aiService; 
+
+    public DocumentsController(AppDbContext context, IDocumentService documentService, IHttpClientFactory httpFactory, IAiService aiService)
     {
         _context = context;
         _documentService = documentService;
+         _httpFactory = httpFactory;  
+         _aiService = aiService;        
+        
     }
 
     [HttpGet()]
@@ -92,4 +100,15 @@ public class DocumentsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id}/summarize")]
+    public async Task<IActionResult> Summarize(int id)
+    {
+        var doc = await _documentService.GetByIdAsync(id);
+        if(doc == null)
+        {
+            return NotFound();
+        }
+        var summarycontent = await _aiService.SummarizeAsync(doc.Content);
+        return Ok(new { id, summary = summarycontent });
+    }
 }

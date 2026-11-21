@@ -10,4 +10,4 @@ public class AppDbContext : DbContext
     {
     }
 
-}
+} 
