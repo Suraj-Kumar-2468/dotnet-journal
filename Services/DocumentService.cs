@@ -50,10 +50,22 @@ public class DocumentService : IDocumentService
 
     public async Task<bool> DeleteAsync(int id)
     {
-         var doc = await _context.Documents.FindAsync(id);
+        var doc = await _context.Documents.FindAsync(id);
         if (doc is null) return false;
         _context.Documents.Remove(doc);
-        await _context.SaveChangesAsync(); 
+        await _context.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<Document> UpdateAsync(int id, UpdateDocumentRequest request)
+    {
+
+        // SERVICE mein jaayega ↓
+        var doc = await _context.Documents.FindAsync(id);
+        if (doc is null) return null;        // ← service mein: return null;
+        doc.Title = request?.Title is null ? doc.Title : request?.Title;
+        doc.Content = request?.Content is null ? doc.Content : request?.Content;
+        await _context.SaveChangesAsync();
+        return doc;
     }
 }

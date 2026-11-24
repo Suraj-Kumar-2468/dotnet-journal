@@ -74,13 +74,8 @@ public class DocumentsController : ControllerBase
     {   
         if (request.Title is null && request.Content is null)
             return BadRequest("Nothing to update");
-
-        var doc = await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
-        if (doc is null) return NotFound();
-        doc.Title = request?.Title is null ? doc.Title : request?.Title;
-        doc.Content = request?.Content is null ? doc.Content : request?.Content;
-        await _context.SaveChangesAsync();
-        return Ok(doc);
+        Document updatedDocument = await _documentService.UpdateAsync(id, request);
+        return updatedDocument is null ? NotFound("Not found") : updatedDocument;
     } 
 
     [HttpDelete("{id}")]

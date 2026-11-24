@@ -11,4 +11,6 @@ public interface IDocumentService
     Task<Document> CreateAsync(CreateDocumentRequest request);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<Document> UpdateAsync(int id, UpdateDocumentRequest request);
 }
