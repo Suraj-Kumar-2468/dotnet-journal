@@ -86,11 +86,8 @@ public class DocumentsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var doc = await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
-        if (doc is null) return NotFound();
-        _context.Documents.Remove(doc);
-        await _context.SaveChangesAsync(); 
-        return NoContent();
+        bool deleted = await _documentService.DeleteAsync(id);
+        return deleted ? NoContent() : NotFound();
     }
 
     [HttpPost("{id}/summarize")]

@@ -2,10 +2,10 @@ using DocAssistant.Api.Data;
 using DocAssistant.Api.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using DocAssistant.Api.Services;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace DocAssistant.Api.Services;
 
@@ -46,5 +46,14 @@ public class DocumentService : IDocumentService
         _context.Documents.Add(doc);
         await _context.SaveChangesAsync();
         return doc;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+         var doc = await _context.Documents.FindAsync(id);
+        if (doc is null) return false;
+        _context.Documents.Remove(doc);
+        await _context.SaveChangesAsync(); 
+        return true;
     }
 }
