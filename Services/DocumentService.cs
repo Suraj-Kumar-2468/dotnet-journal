@@ -2,7 +2,13 @@ using DocAssistant.Api.Data;
 using DocAssistant.Api.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using DocAssistant.Api.Services;
+using System.Text.Json;
+
 namespace DocAssistant.Api.Services;
+
 
 public class DocumentService : IDocumentService
 {
@@ -27,5 +33,18 @@ public class DocumentService : IDocumentService
     public async Task<Document> GetByIdAsync(int id)
     {
         return await _context.Documents.FindAsync(id);
+    }
+
+    public async Task<Document> CreateAsync(CreateDocumentRequest request)
+    {
+        var doc = new Document
+        {
+            Title = request.Title,
+            Content = request.Content,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.Documents.Add(doc);
+        await _context.SaveChangesAsync();
+        return doc;
     }
 }

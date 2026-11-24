@@ -6,4 +6,6 @@ public interface IDocumentService
 {
     Task<List<Document>> GetAllAsync(string? search);
     Task<Document> GetByIdAsync(int id);
+
+    Task<Document> CreateAsync(CreateDocumentRequest request);
 }

@@ -65,15 +65,8 @@ public class DocumentsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Document>> Create(CreateDocumentRequest request)
     {
-        var doc = new Document
-        {
-            Title = request.Title,
-            Content = request.Content,
-            CreatedAt = DateTime.UtcNow
-        };
-        _context.Documents.Add(doc);
-        await _context.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetById), new { id = doc.Id }, doc);
+        Document createdDocument = await _documentService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = createdDocument.Id }, createdDocument);
     }
 
     [HttpPatch("{id}")]
