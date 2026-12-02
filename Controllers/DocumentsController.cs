@@ -44,22 +44,28 @@ public class DocumentsController : ControllerBase
     }
 
     [HttpPost("bulk")]
-    public async Task<ActionResult<List<Document>>> CreateBulk(List<CreateDocumentRequest> request)
+    public async Task<ActionResult<List<Document>>> CreateBulk(List<CreateDocumentRequest> requests)
+    {   
+        if (requests.Count == 0)    
+            return BadRequest("No documents to create");
+       
+        List<Document> createdDocs = await _documentService.CreateBulkAsync(requests);
+        return StatusCode(201, createdDocs);
+    }
+
+    [HttpPost("similarity-test")]
+    public async Task<IActionResult> SimilarityTest(string textA, string textB)
     {
-        var docs = new List<Document>();
-        foreach (var item in request)
-        {
-            var doc = new Document
-            {
-                Title = item.Title,
-                Content = item.Content,
-                CreatedAt = DateTime.UtcNow
-            };
-            docs.Add(doc);
-        }
-        _context.Documents.AddRange(docs);
-        await _context.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetAll), new { search = string.Join(",", request.Select(r => r.Title)) }, docs);
+        var a = await _aiService.EmbedAsync(textA);
+        var b = await _aiService.EmbedAsync(textB);
+        return Ok(new { score = VectorMath.CosineSimilarity(a, b) });
+    }
+
+    [HttpPost("embed-test")]
+    public async Task<IActionResult> EmbedTest([FromBody] string text)
+    {
+        var vector = await _aiService.EmbedAsync(text);
+        return Ok(new { length = vector.Length, first5 = vector.Take(5) });
     }
 
     [HttpPost]

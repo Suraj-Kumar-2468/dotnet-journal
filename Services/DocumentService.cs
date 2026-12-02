@@ -57,6 +57,24 @@ public class DocumentService : IDocumentService
         return true;
     }
 
+    public async Task<List<Document>> CreateBulkAsync(List<CreateDocumentRequest> request)
+    {
+        var docs = new List<Document>();
+        foreach (var item in request)
+        {
+            var doc = new Document
+            {
+                Title = item.Title,
+                Content = item.Content,
+                CreatedAt = DateTime.UtcNow
+            };
+            docs.Add(doc);
+        }
+        _context.Documents.AddRange(docs);
+        await _context.SaveChangesAsync();
+        return docs;
+    }
+
     public async Task<Document> UpdateAsync(int id, UpdateDocumentRequest request)
     {
 

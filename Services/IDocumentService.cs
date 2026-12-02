@@ -13,4 +13,6 @@ public interface IDocumentService
     Task<bool> DeleteAsync(int id);
 
     Task<Document> UpdateAsync(int id, UpdateDocumentRequest request);
+
+    Task<List<Document>> CreateBulkAsync(List<CreateDocumentRequest> request);
 }

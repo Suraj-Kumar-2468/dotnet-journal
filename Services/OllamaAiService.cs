@@ -7,13 +7,42 @@ public class OllamaAiService : IAiService
     private readonly IHttpClientFactory _httpFactory;
     private readonly string _baseUrl;
     private readonly string _model;
+    private readonly string _embedModel;
+
 
     public OllamaAiService(IHttpClientFactory httpFactory, IConfiguration config)
     {
         _httpFactory = httpFactory;
         _baseUrl = config["Ai:BaseUrl"]!;
         _model = config["Ai:Model"]!;
+        _embedModel = config["Ai:EmbedModel"]!;
+        
     }
+
+        public async Task<float[]> EmbedAsync(string text)
+    {
+        var body = new
+        {
+            model = _embedModel,
+            input = text
+        };
+
+        // 3. Bhejo
+        var client = _httpFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_baseUrl}/api/embed", body);;
+        response.EnsureSuccessStatusCode();
+
+        // 4. Jawab se summary nikaalo
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+         var vector = json.GetProperty("embeddings")[0]
+                     .EnumerateArray()
+                     .Select(n => n.GetSingle())
+                     .ToArray();
+
+        return vector;
+    }
+
+
 
     public async Task<string> SummarizeAsync(string text)
     {
