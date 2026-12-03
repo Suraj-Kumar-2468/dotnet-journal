@@ -1,4 +1,3 @@
-using DocAssistant.Api.Data;
 using DocAssistant.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
@@ -12,19 +11,16 @@ namespace DocAssistant.Api.Controllers;
 [Route("api/[controller]")]
 public class DocumentsController : ControllerBase
 {
-    private readonly AppDbContext _context;
     private readonly IDocumentService _documentService;
-
-    private readonly IHttpClientFactory _httpFactory;            
+         
 
     private readonly IAiService _aiService; 
 
-    public DocumentsController(AppDbContext context, IDocumentService documentService, IHttpClientFactory httpFactory, IAiService aiService)
+    public DocumentsController(IDocumentService documentService, IAiService aiService)
     {
-        _context = context;
+
         _documentService = documentService;
-         _httpFactory = httpFactory;  
-         _aiService = aiService;        
+        _aiService = aiService;        
         
     }
 
@@ -80,7 +76,7 @@ public class DocumentsController : ControllerBase
     {   
         if (request.Title is null && request.Content is null)
             return BadRequest("Nothing to update");
-        Document updatedDocument = await _documentService.UpdateAsync(id, request);
+        Document? updatedDocument = await _documentService.UpdateAsync(id, request);
         return updatedDocument is null ? NotFound("Not found") : updatedDocument;
     } 
 

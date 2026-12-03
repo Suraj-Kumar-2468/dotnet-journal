@@ -30,7 +30,7 @@ public class DocumentService : IDocumentService
         return await docs.ToListAsync();
     }
 
-    public async Task<Document> GetByIdAsync(int id)
+    public async Task<Document?> GetByIdAsync(int id)
     {
         return await _context.Documents.FindAsync(id);
     }
@@ -75,14 +75,14 @@ public class DocumentService : IDocumentService
         return docs;
     }
 
-    public async Task<Document> UpdateAsync(int id, UpdateDocumentRequest request)
+    public async Task<Document?> UpdateAsync(int id, UpdateDocumentRequest request)
     {
 
         // SERVICE mein jaayega ↓
         var doc = await _context.Documents.FindAsync(id);
         if (doc is null) return null;        // ← service mein: return null;
-        doc.Title = request?.Title is null ? doc.Title : request?.Title;
-        doc.Content = request?.Content is null ? doc.Content : request?.Content;
+        doc.Title = request.Title ?? doc.Title;
+        doc.Content = request.Content ?? doc.Content;
         await _context.SaveChangesAsync();
         return doc;
     }
